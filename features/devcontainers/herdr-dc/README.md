@@ -41,8 +41,12 @@ long as the container runs:
   in the container, and each connection is passed to the host's agent over its
   own `docker exec -i … in attach <n>`. The host agent is looked up per
   connection: `ssh.agentSocket`, `$SSH_AUTH_SOCK`, the login shell's, then the
-  GNOME keyring, systemd, gpg-agent and 1Password paths. Skipped when the
-  container sets its own `SSH_AUTH_SOCK`.
+  GNOME gcr, GNOME keyring, systemd, OpenSSH, gpg-agent and 1Password paths.
+  Each one is asked for its keys: a socket that doesn't answer (a stale
+  keyring one, say) is skipped, the first agent with keys wins, and an agent
+  that answers with none is the fallback (`ssh.agentSocket` is used as long
+  as it answers). `status` shows the pick and what was skipped. Skipped when
+  the container sets its own `SSH_AUTH_SOCK`.
 - copies the host's **git config** (`~/.gitconfig`, `~/.config/git/config`)
   into the remote user's home, marked as ours and copied again on every
   attach, so host edits arrive without a rebuild. A file the image or dotfiles
@@ -135,5 +139,6 @@ already running. For the ones it started, it watches for up to 2 minutes
   what opens the URL on the host (words split on spaces, URL appended;
   `xdg-open` when empty).
 - `ssh.agentSocket` (`""`): the host agent's socket, when it's somewhere the
-  search above doesn't look (1Password, Secretive, KeePassXC…).
+  search above doesn't look (Secretive, KeePassXC…) or should win over one
+  with keys.
 - `ports.autoForward` (`true`): forward `forwardPorts` on attach.

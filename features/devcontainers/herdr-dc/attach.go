@@ -112,7 +112,10 @@ func attach(id string) error {
 		serveArgs = append(serveArgs, "--listen", "ssh="+dir+"/run/ssh-agent.sock")
 		dialers["ssh"] = dialAgent
 		if a, err := findAgent(); err == nil {
-			stdLog("ssh agent: %s (%s)", a.Path, a.Source)
+			stdLog("ssh agent: %s (%s, %s)", a.Path, a.Source, plural(a.Keys, "key"))
+			for _, sk := range a.Skipped {
+				stdLog("ssh agent: skipped %s", sk)
+			}
 		} else {
 			stdLog("ssh agent: %v; connections fail until there is one", err)
 		}
@@ -315,7 +318,10 @@ func status(id string, asJSON bool) error {
 	case !r.SSH.Agent:
 		fmt.Println("ssh agent  off (config, or the container sets SSH_AUTH_SOCK)")
 	case r.SSH.Host != nil:
-		fmt.Printf("ssh agent  host %s (%s)\n", r.SSH.Host.Path, r.SSH.Host.Source)
+		fmt.Printf("ssh agent  host %s (%s, %s)\n", r.SSH.Host.Path, r.SSH.Host.Source, plural(r.SSH.Host.Keys, "key"))
+		for _, sk := range r.SSH.Host.Skipped {
+			fmt.Printf("           skipped %s\n", sk)
+		}
 	default:
 		fmt.Printf("ssh agent  %s\n", r.SSH.Error)
 	}
